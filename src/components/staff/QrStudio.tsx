@@ -18,7 +18,8 @@ export function QrStudio() {
     setOrigin(process.env.NEXT_PUBLIC_SITE_URL || window.location.origin);
   }, []);
 
-  const url = origin ? `${origin}/${table.trim() ? `?table=${encodeURIComponent(table.trim())}` : ""}` : "";
+  // #menu opens the page straight on the menu, past the hero.
+  const url = origin ? `${origin}/${table.trim() ? `?table=${encodeURIComponent(table.trim())}` : ""}#menu` : "";
 
   useEffect(() => {
     if (!url) return;

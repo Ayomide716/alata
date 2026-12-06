@@ -25,11 +25,20 @@ export function MenuPage() {
   const [openItem, setOpenItem] = useState<MenuItem | null>(null);
   const closeSheet = useCallback(() => setOpenItem(null), []);
 
-  // Table QR codes link to /?table=4 — remember the table for checkout.
+  // Table QR codes link to /?table=4#menu — remember the table for checkout.
   useEffect(() => {
     const table = new URLSearchParams(window.location.search).get("table");
     if (table) sessionStorage.setItem("amh.table", table.slice(0, 10));
   }, []);
+
+  // Links ending in #menu (QR codes, "Browse the menu") open straight on the menu.
+  // The browser tries before the dishes have loaded, so jump again once they're in.
+  const jumped = useRef(false);
+  useEffect(() => {
+    if (!data || jumped.current || window.location.hash !== "#menu") return;
+    jumped.current = true;
+    requestAnimationFrame(() => document.getElementById("menu")?.scrollIntoView({ behavior: "instant" }));
+  }, [data]);
 
   const sections = useMemo(() => {
     if (!data) return [];
