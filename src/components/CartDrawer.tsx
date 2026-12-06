@@ -2,6 +2,7 @@
 
 import { ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
@@ -10,6 +11,7 @@ import { FoodImage, Stepper } from "./ui";
 
 export function CartDrawer({ items }: { items: MenuItem[] }) {
   const cart = useCart();
+  const router = useRouter();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,7 +71,15 @@ export function CartDrawer({ items }: { items: MenuItem[] }) {
             <ShoppingBag className="size-10 text-palm-200" />
             <p className="font-semibold">Nothing here yet</p>
             <p className="max-w-60 text-sm text-ink-soft">Add a meal from the menu and it will show up here.</p>
-            <button type="button" onClick={() => cart.setOpen(false)} className="btn mt-3 bg-palm-800 text-milk hover:bg-palm-700">
+            <button
+              type="button"
+              onClick={() => {
+                cart.setOpen(false);
+                const menu = document.getElementById("menu");
+                if (menu) requestAnimationFrame(() => menu.scrollIntoView({ behavior: "smooth" }));
+                else router.push("/#menu");
+              }}
+              className="btn mt-3 bg-palm-800 text-milk hover:bg-palm-700">
               Browse the menu
             </button>
           </div>

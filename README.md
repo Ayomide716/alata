@@ -10,12 +10,13 @@ Customers scan a QR code, browse the menu, add meals to a cart and place an orde
 
 | Area | Where | What it does |
 | --- | --- | --- |
-| Digital menu | `/` | Categories, photos, descriptions, prices, "sold out" state, house favourites |
+| Digital menu | `/` | Featured-dish showcase, live "Open now" badge, categories, search, meal details, photos, prices, "sold out" state |
 | Cart & checkout | `/checkout` | Quantities, dine-in (table number), pickup or delivery (with fee), bank transfer or pay on collection |
 | WhatsApp ordering | `/order/[code]` | One tap sends a formatted order summary to the restaurant's WhatsApp |
 | Order tracking | `/order/[code]` | Live status, bank details with copy buttons, "send payment receipt" on WhatsApp |
 | Orders dashboard | `/staff` | Real-time order board, chime and browser alerts, confirm → preparing → ready → completed, mark paid, cancel, message or call the customer |
 | Menu management | `/staff/menu` | Add or edit meals, upload photos, change prices inline, mark sold out |
+| Insights | `/staff/insights` | Last 7 days against the week before: sales, orders, average order, busiest hour, sales by day, best sellers, dine-in / pickup / delivery split |
 | QR codes | `/staff/qr` | Printable "Scan to order" card, general or per table (table number is filled in at checkout) |
 | Notifications | `/api/notify` | WhatsApp alerts to staff on new orders and to customers on status changes |
 
@@ -28,7 +29,7 @@ npm run dev
 
 Open http://localhost:3000 for the menu and http://localhost:3000/staff for the dashboard (demo PIN **1234**).
 
-**Demo mode** is on until Supabase is configured: the menu and orders live in the browser's storage. Open the menu in one tab and `/staff` in another, place an order, and it appears on the dashboard with a chime. "Reset demo" in the staff header restores the sample data.
+**Demo mode** is on until Supabase is configured: the menu and orders live in the browser's storage. Open the menu in one tab and `/staff` in another, place an order, and it appears on the dashboard with a chime. "Reset demo" in the staff header restores the sample data. Insights also includes two weeks of generated past orders so the charts have something to show.
 
 ## Going live with Supabase
 
@@ -44,6 +45,9 @@ What the database does:
 - Customers look up their own order by code through `get_order`.
 - Realtime is enabled on `orders` and `menu_items`, so the dashboard updates instantly.
 - Menu photos are stored in the public `menu-images` bucket.
+- Customers' tracking pages refresh every 8 seconds (they are anonymous, so they can't subscribe to the orders table directly).
+
+`schema.sql` is safe to run again after changes: it was tested twice in a row against Postgres 16, along with sample orders, a sold-out meal being refused and customers being unable to read the orders table or edit the menu.
 
 ## WhatsApp
 

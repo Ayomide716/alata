@@ -13,6 +13,8 @@ export interface Backend {
   onOrderChange(code: string, cb: () => void): () => void;
 
   listOrders(): Promise<Order[]>;
+  /** Every order placed since the given time, for the insights page. */
+  ordersSince(sinceIso: string): Promise<Order[]>;
   onOrdersChange(cb: () => void): () => void;
   updateOrder(id: string, patch: { status?: OrderStatus; payment_status?: PaymentStatus }): Promise<void>;
 

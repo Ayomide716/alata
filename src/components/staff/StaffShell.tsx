@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LogOut, QrCode, RotateCcw, UtensilsCrossed } from "lucide-react";
+import { ChartColumn, ClipboardList, LogOut, QrCode, RotateCcw, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -11,7 +11,8 @@ import { Spinner, Wordmark } from "../ui";
 const NAV = [
   { href: "/staff", label: "Orders", icon: ClipboardList },
   { href: "/staff/menu", label: "Menu", icon: UtensilsCrossed },
-  { href: "/staff/qr", label: "QR code", icon: QrCode },
+  { href: "/staff/insights", label: "Insights", icon: ChartColumn },
+  { href: "/staff/qr", label: "QR", icon: QrCode },
 ];
 
 export function StaffShell({ children }: { children: React.ReactNode }) {
@@ -50,11 +51,11 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition md:flex-none md:px-4 ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-semibold transition md:flex-none md:px-4 ${
                     active ? "bg-honey-500 text-palm-950" : "text-palm-100 hover:bg-white/10"
                   }`}
                 >
-                  <Icon className="size-4" />
+                  <Icon className="size-4 max-[380px]:hidden" />
                   {label}
                 </Link>
               );

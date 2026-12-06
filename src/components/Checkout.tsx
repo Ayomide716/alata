@@ -7,7 +7,8 @@ import { cloneElement, useEffect, useState } from "react";
 import { restaurant } from "@/config/restaurant";
 import { useCart } from "@/lib/cart";
 import { formatNaira, isValidNigerianPhone } from "@/lib/format";
-import { useMenu } from "@/lib/hooks";
+import { useMenu, useNow } from "@/lib/hooks";
+import { openStatus } from "@/lib/hours";
 import { rememberOrder } from "@/lib/myOrders";
 import { notify } from "@/lib/notify";
 import { backend } from "@/lib/store";
@@ -22,6 +23,8 @@ export function Checkout() {
   const cart = useCart();
   const router = useRouter();
   const { data } = useMenu();
+  const now = useNow(60000);
+  const hours = now ? openStatus(now) : null;
 
   const [orderType, setOrderType] = useState<OrderType>("pickup");
   const [payment, setPayment] = useState<PaymentMethod>("transfer");
@@ -110,7 +113,7 @@ export function Checkout() {
           <ShoppingBag className="size-12 text-palm-200" />
           <h1 className="font-display mt-4 text-3xl font-bold text-palm-800">Your order is empty</h1>
           <p className="mt-2 text-ink-soft">Pick a few meals from the menu, then come back here to place your order.</p>
-          <Link href="/" className="btn mt-8 bg-palm-800 text-milk hover:bg-palm-700">
+          <Link href="/#menu" className="btn mt-8 bg-palm-800 text-milk hover:bg-palm-700">
             Browse the menu
           </Link>
         </main>
@@ -123,6 +126,12 @@ export function Checkout() {
       <PageBar />
       <main className="mx-auto max-w-5xl px-5 pt-10 pb-24 sm:px-8">
         <h1 className="font-display text-4xl font-bold tracking-tight text-palm-800 sm:text-5xl">Checkout</h1>
+        {hours && !hours.open && (
+          <p className="mt-4 animate-rise rounded-2xl bg-honey-100 px-4 py-3 text-sm text-palm-900">
+            <strong>We&apos;re closed right now.</strong> {hours.label.replace("Closed, opens", "We open")}. You can still place your
+            order and we&apos;ll confirm it as soon as we open.
+          </p>
+        )}
 
         <form onSubmit={placeOrder} noValidate className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
           <div className="space-y-6">

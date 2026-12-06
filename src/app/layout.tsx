@@ -14,12 +14,26 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: `${restaurant.name} — Order online`,
     template: `%s · ${restaurant.name}`,
   },
   description: `Browse the menu and order from ${restaurant.name}, ${restaurant.city}. Dine-in, pickup or delivery.`,
+  openGraph: {
+    type: "website",
+    siteName: restaurant.name,
+    title: `${restaurant.name}: order online`,
+    description: `${restaurant.tagline} Dine-in, pickup or delivery.`,
+    locale: "en_NG",
+  },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: restaurant.shortName, statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

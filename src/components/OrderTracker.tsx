@@ -67,7 +67,7 @@ export function OrderTracker() {
         <main className="mx-auto max-w-md px-6 py-24 text-center">
           <h1 className="font-display text-3xl font-bold text-palm-800">We can&apos;t find order {code}</h1>
           <p className="mt-3 text-ink-soft">Check the code in your WhatsApp message, or call us on {restaurant.phoneDisplay}.</p>
-          <Link href="/" className="btn mt-8 bg-palm-800 text-milk">
+          <Link href="/#menu" className="btn mt-8 bg-palm-800 text-milk">
             Back to the menu
           </Link>
         </main>

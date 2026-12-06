@@ -33,7 +33,7 @@ export function MyOrders() {
             <Receipt className="mx-auto size-10 text-palm-200" />
             <p className="font-display mt-3 text-xl font-bold text-palm-800">No orders on this phone yet</p>
             <p className="mt-1 text-ink-soft">Orders you place here will show up on this page.</p>
-            <Link href="/" className="btn mt-6 bg-palm-800 text-milk hover:bg-palm-700">
+            <Link href="/#menu" className="btn mt-6 bg-palm-800 text-milk hover:bg-palm-700">
               Browse the menu
             </Link>
           </div>

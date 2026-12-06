@@ -4,6 +4,7 @@ import { categories as seedCategories, menuItems as seedItems } from "@/data/men
 import { makeOrderCode } from "../format";
 import { priceOrder } from "../pricing";
 import type { MenuData, MenuItem, Order } from "../types";
+import { demoHistory } from "./demoHistory";
 import type { Backend } from "./types";
 
 /**
@@ -175,6 +176,10 @@ export const demoBackend: Backend = {
   onOrderChange: (_code, cb) => subscribe(KEYS.orders, cb),
 
   listOrders: async () => delay(orders()),
+  async ordersSince(sinceIso) {
+    const all = [...orders(), ...demoHistory(menu().items)];
+    return delay(all.filter((o) => o.created_at >= sinceIso));
+  },
   onOrdersChange: (cb) => subscribe(KEYS.orders, cb),
 
   async updateOrder(id, patch) {

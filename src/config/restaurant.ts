@@ -10,6 +10,18 @@ export const restaurant = {
   city: "Ogbomoso",
   address: "Opposite LAUTECH Main Gate, Ogbomoso, Oyo State",
   hours: ["Mon – Sat, 8am – 10pm", "Sunday, 12pm – 9pm"],
+
+  /** Opening hours used for the "Open now" badge, 24-hour clock. Index 0 is Sunday. Keep in step with `hours`. */
+  timeZone: "Africa/Lagos",
+  schedule: [
+    [12, 21], // Sun
+    [8, 22],
+    [8, 22],
+    [8, 22],
+    [8, 22],
+    [8, 22],
+    [8, 22], // Sat
+  ] as [number, number][],
   phoneDisplay: "+234 803 000 0000",
 
   /** WhatsApp number that receives orders, in international format without "+". */

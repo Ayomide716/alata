@@ -7,7 +7,8 @@ import { restaurant } from "@/config/restaurant";
 import { useCart } from "@/lib/cart";
 import { flyToCart } from "@/lib/fly";
 import { formatNaira } from "@/lib/format";
-import { useMenu } from "@/lib/hooks";
+import { useMenu, useNow } from "@/lib/hooks";
+import { openStatus } from "@/lib/hours";
 import { isActive, useMyOrders } from "@/lib/myOrders";
 import { statusLabel } from "@/lib/status";
 import type { Category, MenuItem } from "@/lib/types";
@@ -152,9 +153,12 @@ function Hero({ featured, onOpen }: { featured: MenuItem[]; onOpen: (item: MenuI
 
       <div className="relative z-10 mx-auto grid max-w-6xl gap-12 px-5 pt-6 pb-28 sm:px-8 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-8 md:pt-10 md:pb-36">
         <div>
-          <p className="flex animate-rise items-center gap-2 text-palm-200">
-            <MapPin className="size-4" /> {restaurant.city}, Oyo State
-          </p>
+          <div className="flex animate-rise flex-wrap items-center gap-x-4 gap-y-2 text-palm-200">
+            <span className="flex items-center gap-2">
+              <MapPin className="size-4" /> {restaurant.city}, Oyo State
+            </span>
+            <OpenBadge />
+          </div>
           {/* The page's one orchestrated entrance: the name rises line by line. */}
           <h1 className="font-display mt-4 text-[clamp(3.4rem,12vw,6.75rem)] leading-[0.9] font-extrabold tracking-[-0.035em]">
             <span className="block overflow-hidden pb-[0.06em]">
@@ -545,5 +549,25 @@ function SiteFooter() {
         </a>
       </p>
     </footer>
+  );
+}
+
+/** Live open or closed badge. Rendered after mount so the server never guesses the time. */
+function OpenBadge() {
+  const now = useNow(60000);
+  if (!now) return <span className="h-7 w-36" aria-hidden />;
+  const { open, closingSoon, label } = openStatus(now);
+  return (
+    <span
+      className={`flex animate-fade items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${
+        open ? "bg-white/10 text-milk" : "bg-honey-500/15 text-honey-400"
+      }`}
+    >
+      <span className="relative flex size-2">
+        {open && <span className={`absolute inset-0 animate-ping rounded-full ${closingSoon ? "bg-honey-400" : "bg-emerald-400"}`} />}
+        <span className={`relative size-2 rounded-full ${open ? (closingSoon ? "bg-honey-400" : "bg-emerald-400") : "bg-honey-500"}`} />
+      </span>
+      {label}
+    </span>
   );
 }

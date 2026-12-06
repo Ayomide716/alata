@@ -67,6 +67,11 @@ export const supabaseBackend: Backend = {
     fail(error);
     return data as Order[];
   },
+  async ordersSince(sinceIso) {
+    const { data, error } = await db().from("orders").select("*").gte("created_at", sinceIso).order("created_at").limit(5000);
+    fail(error);
+    return data as Order[];
+  },
   onOrdersChange: (cb) => realtime("orders", cb),
 
   async updateOrder(id, patch) {
