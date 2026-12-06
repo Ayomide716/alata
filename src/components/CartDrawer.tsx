@@ -39,7 +39,7 @@ export function CartDrawer({ items }: { items: MenuItem[] }) {
       <button
         type="button"
         aria-label="Close your order"
-        className="absolute inset-0 bg-palm-950/50 backdrop-blur-[2px]"
+        className="absolute inset-0 animate-fade bg-palm-950/50 backdrop-blur-[2px]"
         onClick={() => cart.setOpen(false)}
       />
       <div
@@ -48,7 +48,7 @@ export function CartDrawer({ items }: { items: MenuItem[] }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
-        className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] animate-rise flex-col rounded-t-[2rem] bg-milk outline-none sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-[2rem]"
+        className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] animate-sheet flex-col rounded-t-[2rem] bg-milk outline-none sm:inset-y-0 sm:right-0 sm:left-auto sm:max-h-none sm:w-[26rem] sm:rounded-none sm:rounded-l-[2rem]"
       >
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <h2 id="cart-title" className="font-display text-2xl font-bold text-palm-800">

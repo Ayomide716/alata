@@ -81,36 +81,43 @@ function ItemRow({ item, onEdit }: { item: MenuItem; onEdit: () => void }) {
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap">
+    <li className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-4 gap-y-3 p-4 sm:flex">
       <FoodImage src={item.image_url} alt="" className={`size-14 shrink-0 rounded-xl ${item.available ? "" : "opacity-50 grayscale"}`} sizes="56px" />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold leading-snug">
           {item.name}
-          {item.featured && <span className="ml-2 rounded-full bg-honey-100 px-2 py-0.5 text-xs font-semibold text-honey-600">Favourite</span>}
+          {item.featured && <span className="rounded-full bg-honey-100 px-2 py-0.5 text-xs font-semibold text-honey-600">Favourite</span>}
         </p>
         <p className="truncate text-sm text-ink-soft">{item.description}</p>
       </div>
-      <label className="relative w-32 shrink-0">
-        <span className="sr-only">Price of {item.name} in naira</span>
-        <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-soft">₦</span>
-        <input
-          className={`field tabular py-2 pl-8 text-right ${saved ? "border-palm-600 ring-4 ring-palm-600/10" : ""}`}
-          inputMode="numeric"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          onBlur={savePrice}
-          onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-        />
-      </label>
-      <Toggle
-        checked={item.available}
-        onChange={(v) => backend.saveItem({ ...item, available: v })}
-        label={item.available ? "Available" : "Sold out"}
-        srLabel={`${item.name} available`}
-      />
-      <button type="button" onClick={onEdit} className="grid size-10 shrink-0 place-items-center rounded-full text-palm-700 hover:bg-palm-50" aria-label={`Edit ${item.name}`}>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="grid size-10 shrink-0 place-items-center rounded-full text-palm-700 hover:bg-palm-50 sm:order-last"
+        aria-label={`Edit ${item.name}`}
+      >
         <Pencil className="size-4" />
       </button>
+      <div className="col-span-3 flex items-center justify-between gap-4 rounded-xl bg-milk-200/50 p-2 pl-3 sm:contents">
+        <Toggle
+          checked={item.available}
+          onChange={(v) => backend.saveItem({ ...item, available: v })}
+          label={item.available ? "Available" : "Sold out"}
+          srLabel={`${item.name} available`}
+        />
+        <label className="relative w-32 shrink-0">
+          <span className="sr-only">Price of {item.name} in naira</span>
+          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-soft">₦</span>
+          <input
+            className={`field tabular py-2 pl-8 text-right ${saved ? "border-palm-600 ring-4 ring-palm-600/10" : ""}`}
+            inputMode="numeric"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            onBlur={savePrice}
+            onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+          />
+        </label>
+      </div>
     </li>
   );
 }
@@ -123,7 +130,7 @@ function Toggle({ checked, onChange, label, srLabel }: { checked: boolean; onCha
       aria-checked={checked}
       aria-label={srLabel}
       onClick={() => onChange(!checked)}
-      className="flex w-32 shrink-0 items-center gap-2.5 text-sm font-semibold"
+      className="flex shrink-0 items-center gap-2.5 text-sm font-semibold sm:w-32"
     >
       <span className={`relative h-6 w-11 rounded-full transition ${checked ? "bg-palm-700" : "bg-milk-300"}`}>
         <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${checked ? "left-[1.375rem]" : "left-0.5"}`} />

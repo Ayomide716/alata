@@ -216,7 +216,7 @@ function OrderCard({ order, now, fresh, onSeen }: { order: Order; now: number; f
   return (
     <article
       className={`flex h-full flex-col rounded-[1.5rem] bg-white p-5 ring-1 transition ${
-        fresh ? "ring-2 ring-honey-500 shadow-lift" : order.status === "pending" ? "ring-honey-400/60" : "ring-milk-300/70"
+        fresh ? "animate-rise ring-2 ring-honey-500 shadow-lift" : order.status === "pending" ? "ring-honey-400/60" : "ring-milk-300/70"
       } ${order.status === "completed" || order.status === "cancelled" ? "opacity-80" : ""}`}
       onMouseEnter={fresh ? onSeen : undefined}
     >

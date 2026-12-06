@@ -35,11 +35,14 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-milk-200/50">
       <header className="sticky top-0 z-30 bg-palm-900 text-milk print:hidden">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
-          <Link href="/staff" className="mr-2 shrink-0">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6">
+          <Link href="/staff" className="order-1 mr-2 shrink-0">
             <Wordmark light />
           </Link>
-          <nav className="no-scrollbar flex flex-1 gap-1 overflow-x-auto" aria-label="Staff">
+          <nav
+            className="order-3 flex basis-full gap-1 rounded-full bg-white/5 p-1 md:order-2 md:flex-1 md:basis-auto md:bg-transparent md:p-0"
+            aria-label="Staff"
+          >
             {NAV.map(({ href, label, icon: Icon }) => {
               const active = pathname === href;
               return (
@@ -47,7 +50,7 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  className={`flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold transition md:flex-none md:px-4 ${
                     active ? "bg-honey-500 text-palm-950" : "text-palm-100 hover:bg-white/10"
                   }`}
                 >
@@ -57,16 +60,18 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
+          <div className="order-2 ml-auto flex items-center gap-1 md:order-3">
           {backend.mode === "demo" && (
             <button
               type="button"
               onClick={() => {
                 if (confirm("Restore the sample menu and orders? Changes you made in this demo will be lost.")) backend.reset?.();
               }}
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-palm-200 hover:bg-white/10 md:flex"
+              className="flex items-center gap-2 rounded-full px-3 py-2 text-sm text-palm-200 hover:bg-white/10"
               title="Restore sample data"
+              aria-label="Reset demo"
             >
-              <RotateCcw className="size-4" /> Reset demo
+              <RotateCcw className="size-4" /> <span className="hidden lg:inline">Reset demo</span>
             </button>
           )}
           <button
@@ -80,10 +85,14 @@ export function StaffShell({ children }: { children: React.ReactNode }) {
             <LogOut className="size-4" />
             <span className="hidden sm:inline">Sign out</span>
           </button>
+          </div>
         </div>
         {backend.mode === "demo" && (
           <p className="bg-honey-500 px-4 py-1.5 text-center text-xs font-semibold text-palm-950">
-            Demo mode: orders and menu changes are saved in this browser. Open the menu in another tab to place a test order.
+            <span className="sm:hidden">Demo mode: data is saved in this browser.</span>
+            <span className="hidden sm:inline">
+              Demo mode: orders and menu changes are saved in this browser. Open the menu in another tab to place a test order.
+            </span>
           </p>
         )}
       </header>
