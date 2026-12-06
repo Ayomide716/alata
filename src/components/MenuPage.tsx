@@ -1,12 +1,21 @@
 "use client";
 
-import { Clock, MapPin, Plus, ShoppingBag } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  MapPin,
+  Plus,
+  ReceiptText,
+  ShoppingBag,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { restaurant } from "@/config/restaurant";
 import { useCart } from "@/lib/cart";
 import { formatNaira } from "@/lib/format";
 import { useMenu } from "@/lib/hooks";
+import { isActive, useMyOrders } from "@/lib/myOrders";
+import { statusLabel } from "@/lib/status";
 import type { Category, MenuItem } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
 import { CartDrawer } from "./CartDrawer";
@@ -26,31 +35,54 @@ export function MenuPage() {
     if (!data) return [];
     return [...data.categories]
       .sort((a, b) => a.sort - b.sort)
-      .map((c) => ({ category: c, items: data.items.filter((i) => i.category_id === c.id).sort((a, b) => a.sort - b.sort) }))
+      .map((c) => ({
+        category: c,
+        items: data.items
+          .filter((i) => i.category_id === c.id)
+          .sort((a, b) => a.sort - b.sort),
+      }))
       .filter((s) => s.items.length);
   }, [data]);
 
   return (
     <>
-      <Hero featured={data?.items.filter((i) => i.featured && i.image_url).slice(0, 3) ?? []} />
+      <ActiveOrders />
+      <Hero
+        featured={
+          data?.items.filter((i) => i.featured && i.image_url).slice(0, 3) ?? []
+        }
+      />
 
       <main id="menu" className="relative pb-36">
-        {sections.length > 0 && <CategoryNav categories={sections.map((s) => s.category)} />}
+        {sections.length > 0 && (
+          <CategoryNav categories={sections.map((s) => s.category)} />
+        )}
 
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           {loading && <MenuSkeleton />}
           {error && (
             <p className="mt-10 rounded-2xl bg-white p-6 text-ink-soft shadow-lift">
-              The menu didn&apos;t load: {error}. Check your connection and refresh the page.
+              The menu didn&apos;t load: {error}. Check your connection and
+              refresh the page.
             </p>
           )}
           {sections.map(({ category, items }) => (
-            <section key={category.id} id={`cat-${category.id}`} className="pt-12" aria-labelledby={`h-${category.id}`}>
+            <section
+              key={category.id}
+              id={`cat-${category.id}`}
+              className="pt-12"
+              aria-labelledby={`h-${category.id}`}
+            >
               <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h2 id={`h-${category.id}`} className="font-display text-3xl font-bold tracking-tight text-palm-800 sm:text-4xl">
+                <h2
+                  id={`h-${category.id}`}
+                  className="font-display text-3xl font-bold tracking-tight text-palm-800 sm:text-4xl"
+                >
                   {category.name}
                 </h2>
-                {category.description && <p className="text-ink-soft">{category.description}</p>}
+                {category.description && (
+                  <p className="text-ink-soft">{category.description}</p>
+                )}
               </header>
               <ul className="grid gap-3 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
                 {items.map((item) => (
@@ -78,20 +110,30 @@ function Hero({ featured }: { featured: MenuItem[] }) {
     <header className="relative bg-palm-800 text-milk">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
         <Wordmark light />
-        <button
-          type="button"
-          onClick={() => cart.setOpen(true)}
-          className="btn relative bg-white/10 px-4 py-2.5 text-milk hover:bg-white/15"
-          aria-label={`Your order, ${cart.count} items`}
-        >
-          <ShoppingBag className="size-5" />
-          <span className="hidden sm:inline">Your order</span>
-          {cart.count > 0 && (
-            <span className="tabular grid min-w-6 place-items-center rounded-full bg-honey-500 px-1.5 text-xs font-bold text-palm-950">
-              {cart.count}
-            </span>
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/orders"
+            className="btn bg-white/10 px-4 py-2.5 text-milk hover:bg-white/15"
+            aria-label="My orders"
+          >
+            <ReceiptText className="size-5" />
+            <span className="hidden sm:inline">My orders</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => cart.setOpen(true)}
+            className="btn relative bg-white/10 px-4 py-2.5 text-milk hover:bg-white/15"
+            aria-label={`Your order, ${cart.count} items`}
+          >
+            <ShoppingBag className="size-5" />
+            <span className="hidden sm:inline">Your order</span>
+            {cart.count > 0 && (
+              <span className="tabular grid min-w-6 place-items-center rounded-full bg-honey-500 px-1.5 text-xs font-bold text-palm-950">
+                {cart.count}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
 
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-8 pb-24 sm:px-8 md:grid-cols-[1.15fr_1fr] md:items-center md:pt-14 md:pb-32">
@@ -104,13 +146,22 @@ function Hero({ featured }: { featured: MenuItem[] }) {
             <br />
             Honey
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-palm-100">{restaurant.tagline} Order from your table, for pickup or for delivery.</p>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-palm-100">
+            {restaurant.tagline} Order from your table, for pickup or for
+            delivery.
+          </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#menu" className="btn bg-honey-500 text-palm-950 hover:bg-honey-400">
+            <a
+              href="#menu"
+              className="btn bg-honey-500 text-palm-950 hover:bg-honey-400"
+            >
               See the menu
             </a>
             <a
-              href={waLink(restaurant.whatsappNumber, "Hello Alata Milk & Honey, I have a question about the menu.")}
+              href={waLink(
+                restaurant.whatsappNumber,
+                "Hello Alata Milk & Honey, I have a question about the menu.",
+              )}
               target="_blank"
               rel="noreferrer"
               className="btn text-milk ring-1 ring-white/25 hover:bg-white/10"
@@ -133,13 +184,29 @@ function Hero({ featured }: { featured: MenuItem[] }) {
         {featured.length >= 3 && (
           <div className="relative hidden h-[26rem] md:block" aria-hidden>
             <div className="absolute top-0 right-6 h-72 w-60 overflow-hidden rounded-t-full rounded-b-[2rem] ring-8 ring-palm-700/60">
-              <FoodImage src={featured[0].image_url} alt="" priority sizes="240px" className="size-full" />
+              <FoodImage
+                src={featured[0].image_url}
+                alt=""
+                priority
+                sizes="240px"
+                className="size-full"
+              />
             </div>
             <div className="absolute bottom-0 left-4 h-56 w-48 overflow-hidden rounded-t-full rounded-b-[2rem] ring-8 ring-palm-700/60">
-              <FoodImage src={featured[1].image_url} alt="" sizes="192px" className="size-full" />
+              <FoodImage
+                src={featured[1].image_url}
+                alt=""
+                sizes="192px"
+                className="size-full"
+              />
             </div>
             <div className="absolute right-0 bottom-6 size-36 overflow-hidden rounded-full ring-8 ring-palm-700/60">
-              <FoodImage src={featured[2].image_url} alt="" sizes="144px" className="size-full" />
+              <FoodImage
+                src={featured[2].image_url}
+                alt=""
+                sizes="144px"
+                className="size-full"
+              />
             </div>
           </div>
         )}
@@ -176,10 +243,47 @@ function dripPath() {
 
 function HoneyDrip() {
   return (
-    <svg className="absolute inset-x-0 -bottom-px h-14 w-full sm:h-[4.5rem]" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden>
+    <svg
+      className="absolute inset-x-0 -bottom-px h-14 w-full sm:h-[4.5rem]"
+      viewBox="0 0 1440 80"
+      preserveAspectRatio="none"
+      aria-hidden
+    >
       <rect y="12" width="1440" height="68" className="fill-milk" />
       <path d={dripPath()} className="origin-top animate-drip fill-honey-500" />
     </svg>
+  );
+}
+
+/** Orders still in progress on this device, so customers can get back to tracking. */
+function ActiveOrders() {
+  const orders = useMyOrders();
+  const active = orders?.filter(isActive) ?? [];
+  if (!active.length) return null;
+  const latest = active[0];
+  return (
+    <div className="bg-palm-950 text-milk">
+      <Link
+        href={active.length > 1 ? "/orders" : `/order/${latest.code}`}
+        className="mx-auto flex max-w-6xl animate-rise items-center gap-3 px-5 py-3 transition hover:text-honey-400 sm:px-8"
+      >
+        <span className="relative flex size-2.5 shrink-0" aria-hidden>
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-honey-400 opacity-60" />
+          <span className="relative inline-flex size-2.5 rounded-full bg-honey-400" />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-sm">
+          <span className="font-semibold">{statusLabel(latest.status, latest.order_type)}</span>
+          <span className="tabular hidden text-palm-200 min-[420px]:inline">
+            {active.length > 1
+              ? `, and ${active.length - 1} more open order${active.length > 2 ? "s" : ""}`
+              : `, order ${latest.code}`}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-honey-400">
+          {active.length > 1 ? "See orders" : "Track order"} <ChevronRight className="size-4" />
+        </span>
+      </Link>
+    </div>
   );
 }
 
@@ -190,7 +294,9 @@ function CategoryNav({ categories }: { categories: Category[] }) {
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]) setActive(visible[0].target.id.replace("cat-", ""));
       },
       { rootMargin: "-140px 0px -55% 0px" },
@@ -203,12 +309,24 @@ function CategoryNav({ categories }: { categories: Category[] }) {
   }, [categories]);
 
   useEffect(() => {
-    navRef.current?.querySelector(`[data-cat="${active}"]`)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    // Scroll only the tab strip sideways. scrollIntoView would also move the page
+    // vertically and fight the customer's own scrolling.
+    const strip = navRef.current;
+    const tab = strip?.querySelector<HTMLElement>(`[data-cat="${active}"]`);
+    if (!strip || !tab) return;
+    const left = tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [active]);
 
   return (
-    <nav className="sticky top-0 z-30 border-b border-milk-300/70 bg-milk/90 backdrop-blur-md" aria-label="Menu categories">
-      <div ref={navRef} className="no-scrollbar mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-3 sm:px-8">
+    <nav
+      className="sticky top-0 z-30 border-b border-milk-300/70 bg-milk/90 backdrop-blur-md"
+      aria-label="Menu categories"
+    >
+      <div
+        ref={navRef}
+        className="no-scrollbar relative mx-auto flex max-w-6xl gap-2 overflow-x-auto px-5 py-3 sm:px-8"
+      >
         {categories.map((c) => (
           <a
             key={c.id}
@@ -216,7 +334,9 @@ function CategoryNav({ categories }: { categories: Category[] }) {
             data-cat={c.id}
             aria-current={active === c.id ? "true" : undefined}
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-              active === c.id ? "bg-palm-800 text-milk" : "text-ink-soft hover:bg-palm-50 hover:text-palm-800"
+              active === c.id
+                ? "bg-palm-800 text-milk"
+                : "text-ink-soft hover:bg-palm-50 hover:text-palm-800"
             }`}
           >
             {c.name}
@@ -254,14 +374,27 @@ function MenuCard({ item }: { item: MenuItem }) {
         />
       </div>
       <div className="order-1 flex min-w-0 flex-1 flex-col md:order-2 md:p-5">
-        <h3 className="font-display text-lg leading-snug font-bold text-ink">{item.name}</h3>
-        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-soft md:line-clamp-3">{item.description}</p>
+        <h3 className="font-display text-lg leading-snug font-bold text-ink">
+          {item.name}
+        </h3>
+        <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-soft md:line-clamp-3">
+          {item.description}
+        </p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-          <span className="tabular font-display text-lg font-bold text-palm-800">{formatNaira(item.price)}</span>
+          <span className="tabular font-display text-lg font-bold text-palm-800">
+            {formatNaira(item.price)}
+          </span>
           {soldOut ? (
-            <span className="text-sm font-medium text-ink-soft">Sold out today</span>
+            <span className="text-sm font-medium text-ink-soft">
+              Sold out today
+            </span>
           ) : qty > 0 ? (
-            <Stepper size="sm" value={qty} onChange={(v) => cart.setQuantity(item.id, v)} label={item.name} />
+            <Stepper
+              size="sm"
+              value={qty}
+              onChange={(v) => cart.setQuantity(item.id, v)}
+              label={item.name}
+            />
           ) : (
             <button
               type="button"
@@ -280,7 +413,11 @@ function MenuCard({ item }: { item: MenuItem }) {
 
 function CartBar({ items }: { items: MenuItem[] }) {
   const cart = useCart();
-  const total = cart.lines.reduce((s, l) => s + (items.find((i) => i.id === l.item_id)?.price ?? 0) * l.quantity, 0);
+  const total = cart.lines.reduce(
+    (s, l) =>
+      s + (items.find((i) => i.id === l.item_id)?.price ?? 0) * l.quantity,
+    0,
+  );
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 p-4 sm:p-6">
       <button
@@ -288,9 +425,13 @@ function CartBar({ items }: { items: MenuItem[] }) {
         onClick={() => cart.setOpen(true)}
         className="mx-auto flex w-full max-w-lg animate-rise items-center gap-4 rounded-full bg-palm-900 py-2.5 pr-6 pl-2.5 text-left text-milk shadow-float transition hover:bg-palm-800"
       >
-        <span className="tabular grid size-11 place-items-center rounded-full bg-honey-500 font-bold text-palm-950">{cart.count}</span>
+        <span className="tabular grid size-11 place-items-center rounded-full bg-honey-500 font-bold text-palm-950">
+          {cart.count}
+        </span>
         <span className="flex-1 font-semibold">View your order</span>
-        <span className="tabular font-display text-lg font-bold">{formatNaira(total)}</span>
+        <span className="tabular font-display text-lg font-bold">
+          {formatNaira(total)}
+        </span>
       </button>
     </div>
   );
@@ -298,9 +439,15 @@ function CartBar({ items }: { items: MenuItem[] }) {
 
 function MenuSkeleton() {
   return (
-    <div className="grid gap-3 pt-12 md:grid-cols-2 lg:grid-cols-3" aria-label="Loading the menu">
+    <div
+      className="grid gap-3 pt-12 md:grid-cols-2 lg:grid-cols-3"
+      aria-label="Loading the menu"
+    >
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="h-36 animate-pulse rounded-[var(--radius-card)] bg-milk-200 md:h-80" />
+        <div
+          key={i}
+          className="h-36 animate-pulse rounded-[var(--radius-card)] bg-milk-200 md:h-80"
+        />
       ))}
     </div>
   );
@@ -325,14 +472,20 @@ function SiteFooter() {
         <div>
           <p className="font-semibold text-ink">Questions?</p>
           <p className="mt-1">Call {restaurant.phoneDisplay}</p>
-          <Link href="/staff" className="mt-4 inline-block text-palm-700 underline-offset-4 hover:underline">
+          <Link
+            href="/staff"
+            className="mt-4 inline-block text-palm-700 underline-offset-4 hover:underline"
+          >
             Staff sign-in
           </Link>
         </div>
       </div>
       <p className="mt-6 text-center text-xs text-ink-soft/70">
         Demo photos from Wikimedia Commons under Creative Commons licences.{" "}
-        <a href="/menu/CREDITS.md" className="underline underline-offset-2 hover:text-palm-700">
+        <a
+          href="/menu/CREDITS.md"
+          className="underline underline-offset-2 hover:text-palm-700"
+        >
           Photo credits
         </a>
       </p>

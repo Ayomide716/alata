@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { restaurant } from "@/config/restaurant";
 import { formatNaira, formatTime } from "@/lib/format";
 import { playChime, useOrder } from "@/lib/hooks";
+import { rememberOrder } from "@/lib/myOrders";
 import { STATUS_FLOW, statusLabel } from "@/lib/status";
 import type { Order } from "@/lib/types";
 import { restaurantWaLink, waLink } from "@/lib/whatsapp";
@@ -27,6 +28,12 @@ export function OrderTracker() {
     setTrackUrl(`${window.location.origin}/order/${code}`);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [code]);
+
+  // Remember this order on this device so the customer can find it again
+  // from "My orders" or the menu, even if they arrived from a WhatsApp link.
+  useEffect(() => {
+    if (order) rememberOrder(order.code);
+  }, [order?.code]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Chime when staff move the order along.
   useEffect(() => {
@@ -171,9 +178,14 @@ export function OrderTracker() {
             <a href={`tel:${restaurant.phoneDisplay.replace(/\s/g, "")}`} className="btn mt-6 w-full bg-milk-200 text-palm-800 hover:bg-milk-300">
               <Phone className="size-4" /> Call the restaurant
             </a>
-            <Link href="/" className="btn mt-2 w-full text-palm-700 hover:bg-palm-50">
-              Order something else
-            </Link>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Link href="/" className="btn px-3 text-sm text-palm-700 hover:bg-palm-50">
+                Order more
+              </Link>
+              <Link href="/orders" className="btn px-3 text-sm text-palm-700 hover:bg-palm-50">
+                My orders
+              </Link>
+            </div>
           </aside>
         </div>
       </main>

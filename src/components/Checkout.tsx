@@ -8,6 +8,7 @@ import { restaurant } from "@/config/restaurant";
 import { useCart } from "@/lib/cart";
 import { formatNaira, isValidNigerianPhone } from "@/lib/format";
 import { useMenu } from "@/lib/hooks";
+import { rememberOrder } from "@/lib/myOrders";
 import { notify } from "@/lib/notify";
 import { backend } from "@/lib/store";
 import type { MenuItem, OrderType, PaymentMethod } from "@/lib/types";
@@ -91,8 +92,7 @@ export function Checkout() {
         items: lines.map((l) => ({ item_id: l.item_id, quantity: l.quantity })),
       });
       localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, phone, address }));
-      const mine = JSON.parse(localStorage.getItem("amh.myorders") ?? "[]") as string[];
-      localStorage.setItem("amh.myorders", JSON.stringify([order.code, ...mine].slice(0, 10)));
+      rememberOrder(order.code);
       void notify("order.created", order.code);
       cart.clear();
       router.push(`/order/${order.code}?placed=1`);
